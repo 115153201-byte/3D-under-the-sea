@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>深海微光攝影師：珊瑚秘境 | 3D 生態探索遊戲</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- 開始畫面 (Start Screen) -->
+  <div id="start-screen" class="overlay-screen active">
+    <div class="card start-card">
+      <div class="badge-pill">原創 3D 海洋生態探索・約 3～5 分鐘</div>
+      <h1 class="game-title">深海微光攝影師：珊瑚秘境</h1>
+      <p class="game-subtitle">Abyssal Glow: 3D Underwater Photographer</p>
+
+      <div class="story-banner">
+        <strong>🌊 探索序言：</strong>在陽光灑落的廣闊「珊瑚秘境」海域，沉睡著古鐘樓與氣泡上升流。你將駕駛研究潛艇「微光號」，搭配<strong>聲納雷達羅盤、雙焦段鏡頭與聲納脈衝掃描</strong>，為五種珍稀海洋生物拍下最高評級（S/A/B）的生態紀錄，並收集三顆失落的記憶珍珠！
+      </div>
+
+      <div class="intro-species-grid species-grid-5">
+        <div class="species-chip">
+          <span class="species-emoji">🐢</span>
+          <div>
+            <strong>1. 星光海龜</strong>
+            <small>西側海藻礁後・繞行避開遮擋</small>
+          </div>
+        </div>
+        <div class="species-chip">
+          <span class="species-emoji">🪼</span>
+          <div>
+            <strong>2. 雙色水母</strong>
+            <small>東側不同水層・建議用廣角同框</small>
+          </div>
+        </div>
+        <div class="species-chip">
+          <span class="species-emoji">🐎</span>
+          <div>
+            <strong>3. 黃金海馬</strong>
+            <small>北側古鐘樓・下潛開探照燈</small>
+          </div>
+        </div>
+        <div class="species-chip">
+          <span class="species-emoji">🦈</span>
+          <div>
+            <strong>4. 滑翔鬼蝠魟</strong>
+            <small>淺層光柱區・搭上升流追焦</small>
+          </div>
+        </div>
+        <div class="species-chip">
+          <span class="species-emoji">🐍</span>
+          <div>
+            <strong>5. 害羞花園鰻</strong>
+            <small>東南沙溝・關燈＋長焦遠拍</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h3>🎯 遊戲目標與羅盤導引</h3>
+          <p>右上角<strong>「3D 聲納雷達羅盤」</strong>會標示生物方位與高低差（▲上方／▼下方）。可按 <code>C</code> 發射聲納掃描定位、利用<strong>氣泡上升流</strong>快速上浮，並收集 <strong>3 顆硨磲貝記憶珍珠</strong>召喚伴游小海豚！</p>
+          <p class="first-step"><strong>第一步：</strong>參考右上角青色目標點與高低提示，先往左前方繞過礁石與海藻拍攝「星光海龜」。</p>
+        </div>
+        <div class="info-box">
+          <h3>🕹️ 操作方式</h3>
+          <ul class="controls-list">
+            <li><strong>游動 / 視角：</strong><code>W A S D</code> 或左下搖桿（按住 <code>Shift</code> 或穿過加速環可衝刺）</li>
+            <li><strong>上浮 / 下潛：</strong><code>Q</code> 上浮、<code>E</code> 下潛（或右側升降鈕）</li>
+            <li><strong>拍攝 / 探照燈：</strong><code>空白鍵</code> 拍攝、<code>F</code> 探照燈開關</li>
+            <li><strong>變焦 / 掃描 / 互動：</strong><code>Z</code> 或滾輪切換焦段、<code>C</code> 聲納掃描、靠近信標／巨貝按 <code>R</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="notice-bar">
+        <span>🫧 本遊戲含有溫和的水下氣泡、聲納與快門音效（無任何暴力、驚嚇或色情內容）。</span>
+        <button id="start-mute-btn" class="btn-secondary btn-small" type="button">🔊 音效：開啟</button>
+      </div>
+
+      <button id="start-btn" class="btn-primary btn-large" type="button">下潛開始生態攝影</button>
+    </div>
+  </div>
+
+  <!-- 遊戲內 HUD -->
+  <div id="hud" class="hidden">
+    <!-- 左上角任務進度面板 -->
+    <div class="hud-panel mission-panel">
+      <div class="panel-header">
+        <span class="panel-title">📷 圖鑑 (<span id="progress-count">0</span>/5)</span>
+        <div class="hud-actions">
+          <button id="guide-btn" class="btn-chip" type="button" title="檢視玩法與生態介紹">📖 介紹</button>
+          <button id="album-btn" class="btn-chip" type="button" title="檢視與下載已拍照片">🖼️ 相簿</button>
+          <button id="hint-btn" class="btn-chip" type="button" title="查看目前攝影提示">💡 提示</button>
+          <button id="hud-mute-btn" class="btn-chip" type="button" title="切換靜音">🔊</button>
+        </div>
+      </div>
+      <ul id="task-list" class="task-list">
+        <li id="task-1" class="task-item current">
+          <span class="task-icon">◎</span>
+          <div class="task-text">
+            <div class="task-name">1. 星光海龜（避開遮擋）</div>
+            <div class="task-desc">繞過西側礁石與海藻遮擋，從無遮蔽角度拍攝</div>
+          </div>
+        </li>
+        <li id="task-2" class="task-item">
+          <span class="task-icon">○</span>
+          <div class="task-text">
+            <div class="task-name">2. 雙色水母（廣角同框）</div>
+            <div class="task-desc">調整高低距離或切換廣角鏡頭讓雙水母同時入鏡</div>
+          </div>
+        </li>
+        <li id="task-3" class="task-item">
+          <span class="task-icon">○</span>
+          <div class="task-text">
+            <div class="task-name">3. 沉船黃金海馬（深處照明）</div>
+            <div class="task-desc">下潛至北側鐘樓拱門，開探照燈對準拍攝</div>
+          </div>
+        </li>
+        <li id="task-4" class="task-item">
+          <span class="task-icon">○</span>
+          <div class="task-text">
+            <div class="task-name">4. 滑翔鬼蝠魟（淺層追焦）</div>
+            <div class="task-desc">搭乘氣泡上升流或上浮至淺水區追焦拍攝</div>
+          </div>
+        </li>
+        <li id="task-5" class="task-item">
+          <span class="task-icon">○</span>
+          <div class="task-text">
+            <div class="task-name">5. 害羞花園鰻（關燈遠拍）</div>
+            <div class="task-desc">至東南沙溝關掉探照燈，用長焦從 5m 外遠拍</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 右上角大型 3D 聲納羅盤與深度儀 -->
+    <div class="hud-panel compass-panel">
+      <div class="radar-wrap">
+        <canvas id="sonar-radar" width="208" height="208"></canvas>
+        <div class="radar-meta">
+          <div id="radar-target-elev" class="radar-elev">🎯 目標：載入中</div>
+          <div id="depth-label">🌊 水深：-7.0 m</div>
+          <div id="zoom-status" class="mini-controls">🔍 鏡頭：標準 (1.0x)</div>
+          <div id="spotlight-status" class="mini-controls">🔦 探照燈：關閉（依賴羅盤）</div>
+          <div id="pearl-status" class="mini-controls pearl-counter">🫧 珍珠：0 / 3</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中央相機觀景窗準星 -->
+    <div class="viewfinder">
+      <div class="vf-corner tl"></div>
+      <div class="vf-corner tr"></div>
+      <div class="vf-corner bl"></div>
+      <div class="vf-corner br"></div>
+      <div id="vf-zoom-tag" class="vf-zoom-tag">標準 1.0x</div>
+      <div id="vf-dist" class="vf-dist"></div>
+      <div id="vf-status" class="vf-status">參考右上羅盤方向，對準發光海洋生物以構圖</div>
+    </div>
+
+    <!-- 靠近聲納信標或硨磲貝時的浮動互動膠囊 -->
+    <div id="context-action" class="context-action hidden">
+      <button id="context-action-btn" class="btn-context" type="button">📡 讀取生態信標 (R)</button>
+    </div>
+
+    <!-- 訊息與提示 Toast -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- 隨時可開啟的生態與玩法介紹 Modal -->
+    <div id="guide-modal" class="overlay-screen hidden">
+      <div class="card guide-card">
+        <div class="panel-header" style="margin-bottom: 12px;">
+          <span class="badge-pill" style="margin: 0;">📖 珊瑚秘境・探索手冊與生態介紹</span>
+          <button id="close-guide-btn" class="btn-secondary btn-small" type="button">✕ 關閉介紹</button>
+        </div>
+        <div class="story-banner">
+          <strong>🌊 背景故事：</strong>廣闊的珊瑚秘境中藏有古鐘樓遺跡、氣泡上升流與螢光生物。駕駛「微光號」依循 3D 聲納羅盤定位目標，運用變焦鏡頭、探照燈開關與聲納脈衝，拍出最高評級（S/A/B）生態寫真！
+        </div>
+        <div class="intro-species-grid species-grid-5" style="margin-bottom: 14px;">
+          <div class="species-chip">
+            <span class="species-emoji">🐢</span>
+            <div>
+              <strong>1. 星光海龜</strong>
+              <small>西側海藻礁後，需繞行避開石塊與海藻遮擋。</small>
+            </div>
+          </div>
+          <div class="species-chip">
+            <span class="species-emoji">🪼</span>
+            <div>
+              <strong>2. 雙色水母</strong>
+              <small>東側高低雙層，善用「廣角 (Z)」讓兩者同框。</small>
+            </div>
+          </div>
+          <div class="species-chip">
+            <span class="species-emoji">🐎</span>
+            <div>
+              <strong>3. 黃金海馬</strong>
+              <small>北側沉船鐘樓深處，需開探照燈 (F) 照明。</small>
+            </div>
+          </div>
+          <div class="species-chip">
+            <span class="species-emoji">🦈</span>
+            <div>
+              <strong>4. 滑翔鬼蝠魟</strong>
+              <small>淺水光區盤旋，可搭上升流快速上浮追焦。</small>
+            </div>
+          </div>
+          <div class="species-chip">
+            <span class="species-emoji">🐍</span>
+            <div>
+              <strong>5. 害羞花園鰻</strong>
+              <small>東南沙溝處，開燈或靠近會縮回！關燈用長焦遠拍。</small>
+            </div>
+          </div>
+        </div>
+        <div class="info-box" style="text-align: left;">
+          <h3>🧭 設備與環境互動技巧</h3>
+          <p><strong>📍 3D 聲納羅盤與掃描 (C)：</strong>右上角雷達圓點顯示各目標水平方向，文字提示目標高度差；按 <code>C</code> 或「📡 掃描」可讓全場目標發光定位 4 秒！</p>
+          <p style="margin-top: 6px;"><strong>🫧 硨磲貝珍珠 & 上升流 / 加速環：</strong>採集 3 顆巨貝夜明珠可召喚伴游發光海豚；游進藍色氣泡柱會快速上浮，穿過金青色加速環或按住 <code>Shift</code> 可大幅加速巡航！</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 隨時可開啟的圖鑑相簿 Modal -->
+    <div id="album-modal" class="overlay-screen hidden">
+      <div class="card album-card">
+        <div class="panel-header" style="margin-bottom: 14px;">
+          <span class="badge-pill" style="margin: 0;">🖼️ 珊瑚秘境生態相簿（可下載明信片）</span>
+          <button id="close-album-btn" class="btn-secondary btn-small" type="button">✕ 關閉相簿</button>
+        </div>
+        <div id="live-album-grid" class="photo-gallery gallery-5">
+          <div class="photo-card">
+            <div id="album-grade-1" class="grade-badge hidden"></div>
+            <div id="album-thumb-1" class="photo-thumb">🔒</div>
+            <div class="photo-caption">1. 星光海龜</div>
+            <div id="album-note-1" class="photo-note">尚未拍攝・棲息於西側海藻礁石後方</div>
+            <button id="dl-album-1" class="btn-secondary btn-dl hidden" type="button">⬇ 下載</button>
+          </div>
+          <div class="photo-card">
+            <div id="album-grade-2" class="grade-badge hidden"></div>
+            <div id="album-thumb-2" class="photo-thumb">🔒</div>
+            <div class="photo-caption">2. 雙色水母</div>
+            <div id="album-note-2" class="photo-note">尚未拍攝・東側海域不同高度漂浮</div>
+            <button id="dl-album-2" class="btn-secondary btn-dl hidden" type="button">⬇ 下載</button>
+          </div>
+          <div class="photo-card">
+            <div id="album-grade-3" class="grade-badge hidden"></div>
+            <div id="album-thumb-3" class="photo-thumb">🔒</div>
+            <div class="photo-caption">3. 黃金海馬</div>
+            <div id="album-note-3" class="photo-note">尚未拍攝・北側沉船鐘樓遺跡內</div>
+            <button id="dl-album-3" class="btn-secondary btn-dl hidden" type="button">⬇ 下載</button>
+          </div>
+          <div class="photo-card">
+            <div id="album-grade-4" class="grade-badge hidden"></div>
+            <div id="album-thumb-4" class="photo-thumb">🔒</div>
+            <div class="photo-caption">4. 滑翔鬼蝠魟</div>
+            <div id="album-note-4" class="photo-note">尚未拍攝・上層陽光海流中盤旋</div>
+            <button id="dl-album-4" class="btn-secondary btn-dl hidden" type="button">⬇ 下載</button>
+          </div>
+          <div class="photo-card">
+            <div id="album-grade-5" class="grade-badge hidden"></div>
+            <div id="album-thumb-5" class="photo-thumb">🔒</div>
+            <div class="photo-caption">5. 害羞花園鰻</div>
+            <div id="album-note-5" class="photo-note">尚未拍攝・東南沙溝，怕強光與近距離</div>
+            <button id="dl-album-5" class="btn-secondary btn-dl hidden" type="button">⬇ 下載</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右下角攝影與升降控制鈕 -->
+    <div class="action-cluster">
+      <div class="depth-buttons">
+        <button id="btn-zoom" class="btn-round btn-round-sm" type="button" title="切換焦段 (Z / 滾輪)">🔍<br/><span>標準</span></button>
+        <button id="btn-sonar" class="btn-round btn-round-sm" type="button" title="聲納脈衝掃描 (C)">📡<br/><span>掃描</span></button>
+      </div>
+      <div class="depth-buttons">
+        <button id="btn-up" class="btn-round" type="button" title="上浮 (Q)">▲<br/><span>上浮</span></button>
+        <button id="btn-down" class="btn-round" type="button" title="下潛 (E)">▼<br/><span>下潛</span></button>
+      </div>
+      <button id="btn-light" class="btn-round btn-light" type="button" title="探照燈 (F)">🔦<br/><span>探照燈</span></button>
+      <button id="btn-snap" class="btn-shutter" type="button" title="拍攝 (空白鍵)">📸<br/><span>拍攝</span></button>
+    </div>
+
+    <!-- 左下角虛擬搖桿 -->
+    <div id="touch-joystick" class="touch-joystick">
+      <div id="joystick-base" class="joystick-base">
+        <div id="joystick-knob" class="joystick-knob"></div>
+      </div>
+    </div>
+
+    <!-- 快門閃光特效 -->
+    <div id="shutter-flash" class="shutter-flash hidden"></div>
+  </div>
+
+  <!-- 過關畫面 (Completion Screen) -->
+  <div id="end-screen" class="overlay-screen hidden">
+    <div class="card end-card">
+      <div class="badge-emblem">🐢✨</div>
+      <div id="end-rank-pill" class="badge-pill">全生態紀錄完成・獲得徽章</div>
+      <h2 id="end-rank-title" class="game-title">深海微光攝影大師</h2>
+      <p class="end-desc">
+        在你的鏡頭紀錄下，整片珊瑚秘境已喚醒藍眼淚生物螢光！你運用<strong>羅盤定位、深度穿梭、焦段構圖、光影策略與避開遮擋</strong>完成全數挑戰（相片皆可點擊下載保存）。
+      </p>
+
+      <div id="photo-gallery" class="photo-gallery gallery-5">
+        <div class="photo-card">
+          <div id="end-grade-1" class="grade-badge hidden"></div>
+          <div id="thumb-1" class="photo-thumb">🐢</div>
+          <div class="photo-caption">星光海龜</div>
+          <button id="dl-end-1" class="btn-secondary btn-dl hidden" type="button">⬇ 下載</button>
+        </div>
+        <div class="photo-card">
+          <div id="end-grade-2" class="grade-badge hidden"></div>
+          <div id="thumb-2" class="photo-thumb">🪼</div>
+          <div class="photo-caption">雙色水母</div>
+          <button id="dl-end-2" class="btn-secondary btn-dl hidden" type="button">⬇ 下載</button>
+        </div>
+        <div class="photo-card">
+          <div id="end-grade-3" class="grade-badge hidden"></div>
+          <div id="thumb-3" class="photo-thumb">🐎</div>
+          <div class="photo-caption">黃金海馬</div>
+          <button id="dl-end-3" class="btn-secondary btn-dl hidden" type="button">⬇ 下載</button>
+        </div>
+        <div class="photo-card">
+          <div id="end-grade-4" class="grade-badge hidden"></div>
+          <div id="thumb-4" class="photo-thumb">🦈</div>
+          <div class="photo-caption">滑翔鬼蝠魟</div>
+          <button id="dl-end-4" class="btn-secondary btn-dl hidden" type="button">⬇ 下載</button>
+        </div>
+        <div class="photo-card">
+          <div id="end-grade-5" class="grade-badge hidden"></div>
+          <div id="thumb-5" class="photo-thumb">🐍</div>
+          <div class="photo-caption">害羞花園鰻</div>
+          <button id="dl-end-5" class="btn-secondary btn-dl hidden" type="button">⬇ 下載</button>
+        </div>
+      </div>
+
+      <div class="stats-row stats-4">
+        <div class="stat-box">
+          <div class="stat-label">潛水時間</div>
+          <div id="stat-time" class="stat-value">00:00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">平均評級</div>
+          <div id="stat-grade" class="stat-value">A</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">記憶珍珠</div>
+          <div id="stat-pearls" class="stat-value">0 / 3</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">使用提示</div>
+          <div id="stat-hints" class="stat-value">0 次</div>
+        </div>
+      </div>
+      <button id="restart-btn" class="btn-primary btn-large" type="button">🔄 重新下潛</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
